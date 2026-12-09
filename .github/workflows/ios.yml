@@ -64,3 +64,4 @@ jobs:
         with:
           name: libshaderc
           path: build/libshaderc/*.dylib
+          archive: false
