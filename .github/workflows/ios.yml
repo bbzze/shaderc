@@ -47,17 +47,55 @@ jobs:
       - name: Check that the needed functions are present
         run: |
           nm -gU build/libshaderc/libshaderc_shared.dylib > exports.txt
-          for f in spvSoftwareVersionString spvSoftwareVersionDetailsString \
-                   spvReducerOptionsCreate spvReducerOptionsSetStepLimit \
-                   spvFuzzerOptionsCreate spvFuzzerOptionsEnableAllPasses \
-                   spvContextCreate shaderc_compile_into_spv; do
-            if grep -q " _${f}\$" exports.txt; then
-              echo "OK: $f"
-            else
+          missing=0
+          for f in \
+                   shaderc_compile_into_spv \
+                   shaderc_compiler_initialize \
+                   shaderc_result_get_bytes \
+                   spvBinaryDestroy \
+                   spvBinaryParse \
+                   spvBinaryToText \
+                   spvContextCreate \
+                   spvContextDestroy \
+                   spvDiagnosticCreate \
+                   spvDiagnosticDestroy \
+                   spvDiagnosticPrint \
+                   spvFuzzerOptionsCreate \
+                   spvFuzzerOptionsDestroy \
+                   spvFuzzerOptionsEnableAllPasses \
+                   spvFuzzerOptionsSetRandomSeed \
+                   spvFuzzerOptionsSetReplayRange \
+                   spvOpcodeString \
+                   spvOptimizerCreate \
+                   spvOptimizerDestroy \
+                   spvOptimizerOptionsCreate \
+                   spvOptimizerOptionsDestroy \
+                   spvOptimizerRegisterSizePasses \
+                   spvOptimizerRun \
+                   spvOptimizerSetMessageConsumer \
+                   spvParseTargetEnv \
+                   spvParseVulkanEnv \
+                   spvReducerOptionsCreate \
+                   spvReducerOptionsDestroy \
+                   spvReducerOptionsSetStepLimit \
+                   spvSoftwareVersionDetailsString \
+                   spvSoftwareVersionString \
+                   spvTargetEnvDescription \
+                   spvTextDestroy \
+                   spvTextToBinary \
+                   spvTextToBinaryWithOptions \
+                   spvValidate \
+                   spvValidateBinary \
+                   spvValidateWithOptions \
+                   spvValidatorOptionsCreate \
+                   spvValidatorOptionsDestroy; do
+            if ! grep -q " _${f}\$" exports.txt; then
               echo "MISSING: $f"
-              exit 1
+              missing=1
             fi
           done
+          if [ "$missing" = 1 ]; then exit 1; fi
+          echo "All needed functions are present"
 
       - name: Upload libshaderc
         uses: actions/upload-artifact@v4
