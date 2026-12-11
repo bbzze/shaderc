@@ -98,8 +98,8 @@ jobs:
           echo "All needed functions are present"
 
       - name: Upload libshaderc
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: libshaderc
           path: build/libshaderc/*.dylib
-          archive: false
+          archive: true
